@@ -12,6 +12,10 @@ This project follows [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.P
 
 ---
 
+## [v1.0.3] — 2026-12-01
+
+- iPhone landscape: the game list now stops above the home-indicator pill, so the pill no longer covers the bottom cards, and the header, sidebar and cards clear the Dynamic Island / rounded-corner areas on both sides. The sidebar's background still runs to the screen edges
+
 ## [v1.0.2] — 2026-11-19
 
 - Team sheet no longer requests ESPN's team detail endpoint, which browsers always block (no CORS headers), so opening a team no longer logs a console error. The sheet already used the schedule endpoint for its data
