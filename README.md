@@ -1,6 +1,6 @@
 # 🏆 Sports Scoreboard
 
-**Current version: v1.0.2**
+**Current version: v1.0.3**
 
 A fast, mobile-first sports scoreboard built for the iOS home screen. Tracks live, upcoming, and completed games across **NFL, NCAA football, MLB, and NHL** — all from a single HTML file with no dependencies or build step.
 

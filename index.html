@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Scoreboard v1.0.2 | 2026-11-19 -->
+<!-- Scoreboard v1.0.3 | 2026-12-01 -->
 <!--
   Scoreboard
   Copyright (c) 2026 RJLcode (https://github.com/RJLcode). All rights reserved.
@@ -327,8 +327,9 @@ gap: 0;
 body > .top-chrome {
 padding-top: 14px;
 padding-bottom: 10px;
-padding-left: 28px;
-padding-right: 28px;
+/* Clear the Dynamic Island / rounded corners in landscape */
+padding-left:  calc(28px + var(--safe-l));
+padding-right: calc(28px + var(--safe-r));
 display: grid;
 grid-template-columns: var(--sidebar-w) 1fr;
 gap: 0;
@@ -359,6 +360,10 @@ flex: 1;
 min-width: 0;
 overflow-y: auto;
 padding-bottom: 24px;
+/* Landscape iPhone: stop the scrolling list above the home-indicator
+   pill and clear the right-hand notch area, so no card sits under them */
+margin-bottom: var(--safe-b);
+padding-right: var(--safe-r);
 }
 
 /* Hide mobile bottom nav */
@@ -368,11 +373,13 @@ padding-bottom: 24px;
 .sidebar {
 display: flex;
 flex-direction: column;
-width: var(--sidebar-w);
+/* Background runs to the screen edges; buttons and the notice clear the
+   left-hand notch area and the home-indicator pill */
+width: calc(var(--sidebar-w) + var(--safe-l));
 flex-shrink: 0;
 border-right: 1px solid var(--border);
 background: var(--surface);
-padding: 20px 0;
+padding: 20px 0 calc(20px + var(--safe-b)) var(--safe-l);
 overflow-y: auto;
 }
 
