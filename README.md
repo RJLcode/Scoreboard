@@ -1,6 +1,6 @@
 # 🏆 Sports Scoreboard
 
-**Current version: v1.0.3**
+**Current version: v1.0.4**
 
 A fast, mobile-first sports scoreboard built for the iOS home screen. Tracks live, upcoming, and completed games across **NFL, NCAA football, MLB, and NHL** — all from a single HTML file with no dependencies or build step.
 
@@ -9,6 +9,7 @@ A fast, mobile-first sports scoreboard built for the iOS home screen. Tracks liv
 - **Four sports in one** — switch via the bottom nav on mobile or the sidebar on desktop
 - **Live / Upcoming / Final tabs** — filter games by status, with counts for each
 - **Auto-refresh** every 30 seconds while the page is on screen (a background tab pauses and catches up when you come back), plus a manual refresh button
+- **Postponed and canceled games** are labeled as such in the Final tab, with no score, and don't count in a team's streak, averages or last 5 results
 - **Live indicators** — a red dot on any sport with a game in progress
 - **Sport-specific game cards**
   - 🏈 **NFL** — score, quarter, game clock, down & distance, possession, timeouts

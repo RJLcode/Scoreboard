@@ -12,6 +12,11 @@ This project follows [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.P
 
 ---
 
+## [v1.0.4] — 2026-12-21
+
+- Postponed and canceled games say so instead of showing "Final" with a 0–0 score (all four sports)
+- The team sheet no longer counts a postponed or canceled game as a 0–0 tie in the streak, scoring averages and last 5 results
+
 ## [v1.0.3] — 2026-12-01
 
 - iPhone landscape: the game list now stops above the home-indicator pill, so the pill no longer covers the bottom cards, and the header, sidebar and cards clear the Dynamic Island / rounded-corner areas on both sides. The sidebar's background still runs to the screen edges

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Scoreboard v1.0.3 | 2026-12-01 -->
+<!-- Scoreboard v1.0.4 | 2026-12-21 -->
 <!--
   Scoreboard
   Copyright (c) 2026 RJLcode (https://github.com/RJLcode). All rights reserved.
@@ -926,19 +926,25 @@ function parseNCAA(data) {
   return parseNFL(data, 'ncaa').sort((a, b) => best(a) - best(b));
 }
 
+// ESPN files games that were never played under state 'post' with a 0–0 score; only the status name tells them apart
+const CALLED_OFF = { STATUS_POSTPONED:'Postponed', STATUS_CANCELED:'Canceled' };
+const calledOff = stName => CALLED_OFF[stName] || '';
+
 function buildNFLCard(g) {
   const {sport,away,home,state,isHalf,stName,qStr,possId,dnDist,date} = g;
   const abbr = t => `${t.rank?`<span class="team-rank">${t.rank}</span>`:''}${t.abbr||'–'}`;
+  const off=calledOff(stName);
   const isLive=state==='in'||isHalf, isPost=state==='post', isPre=state==='pre';
   const awW=isPost&&away.score>home.score, hwW=isPost&&home.score>away.score;
   const aP=!!(possId&&possId===away.id), hP=!!(possId&&possId===home.id);
   let pill=isHalf?`<span class="status-pill p-special">Halftime</span>`
     :isLive?`<span class="status-pill p-live"><span class="p-dot"></span>${qStr||'Live'}</span>`
+    :off?`<span class="status-pill p-special">${off}</span>`
     :isPost?`<span class="status-pill p-final">Final${stName.includes('OT')?' · OT':''}</span>`
     :`<span class="status-pill p-pre">Upcoming</span>`;
   let meta=isPre?`<span class="card-meta">${fmtTime(date)}</span>`
     :isPost?`<span class="card-meta">${fmtDate(date)}</span>`:'';
-  let scoreArea=isPre?`<div class="vs-lbl">VS</div>`
+  let scoreArea=isPre||off?`<div class="vs-lbl">VS</div>`
     :`<div class="scores-row">
       <span class="score-num ${awW?'win':isPost?'dim':''}">${away.score??'–'}</span>
       <span class="score-sep">·</span>
@@ -1049,12 +1055,14 @@ function buildBaseDiamond(bases) {
 function buildMLBCard(g) {
   const {away,home,state,stName,innStr,period,isTopInning,outs,balls,strikes,bases,
          activePitcher,activeBatter,date,isDelayed,isSusp} = g;
+  const off=calledOff(stName);
   const isLive=state==='in', isPost=state==='post', isPre=state==='pre';
   const awW=isPost&&away.score>home.score, hwW=isPost&&home.score>away.score;
 
   let pillTxt='', pillCls='p-pre';
   if (isDelayed)   { pillTxt='Delayed';    pillCls='p-special'; }
   else if (isSusp) { pillTxt='Suspended';  pillCls='p-special'; }
+  else if (off)    { pillTxt=off;          pillCls='p-special'; }
   else if (isLive) { pillTxt=innStr||'Live'; pillCls='p-live'; }
   else if (isPost) { pillTxt='Final';       pillCls='p-final'; }
   else             { pillTxt='Upcoming'; }
@@ -1066,7 +1074,7 @@ function buildMLBCard(g) {
   const meta = isPre  ? `<span class="card-meta">${fmtTime(date)}</span>`
              : isPost ? `<span class="card-meta">${fmtDate(date)}</span>` : '';
 
-  const scoreArea = isPre
+  const scoreArea = isPre || off
     ? `<div class="vs-lbl">VS</div>`
     : `<div class="scores-row">
         <span class="score-num ${awW?'win':isPost?'dim':''}">${away.score??'–'}</span>
@@ -1097,7 +1105,7 @@ function buildMLBCard(g) {
 
   // Linescore
   let linescore = '';
-  if ((isLive || isPost) && (away.linescores?.length || home.linescores?.length)) {
+  if ((isLive || isPost) && !off && (away.linescores?.length || home.linescores?.length)) {
     const maxInn = Math.max(away.linescores.length, home.linescores.length);
     const headers = Array.from({length:maxInn},(_,i)=>i+1);
     const aRow = headers.map(i => {
@@ -1209,12 +1217,14 @@ function parseNHL(data) {
 
 function buildNHLCard(g) {
   const {away,home,state,stName,pStr,period,isOT,isSO,isIntermission,date} = g;
+  const off=calledOff(stName);
   const isLive=state==='in'||isIntermission, isPost=state==='post', isPre=state==='pre';
   const awW=isPost&&away.score>home.score, hwW=isPost&&home.score>away.score;
 
   let pillTxt, pillCls='p-pre';
   if (isIntermission) { pillTxt=pStr||'Intermission'; pillCls='p-special'; }
   else if (isLive)    { pillTxt=pStr||'Live'; pillCls='p-live'; }
+  else if (off)       { pillTxt=off; pillCls='p-special'; }
   else if (isPost) {
     pillTxt = isSO ? 'Final · SO' : isOT ? 'Final · OT' : 'Final'; pillCls='p-final';
   } else { pillTxt='Upcoming'; }
@@ -1226,7 +1236,7 @@ function buildNHLCard(g) {
   let meta = isPre ? `<span class="card-meta">${fmtTime(date)}</span>`
     : isPost ? `<span class="card-meta">${fmtDate(date)}</span>` : '';
 
-  let scoreArea = isPre
+  let scoreArea = isPre || off
     ? `<div class="vs-lbl">VS</div>`
     : `<div class="scores-row">
         <span class="score-num ${awW?'win':isPost?'dim':''}">${away.score??'–'}</span>
@@ -1236,8 +1246,8 @@ function buildNHLCard(g) {
 
   let chips = [];
   if (isLive && pStr) chips.push(`<span class="chip">${pStr}</span>`);
-  if (away.shots) chips.push(`<span class="chip">${away.abbr} ${away.shots} SOG</span>`);
-  if (home.shots) chips.push(`<span class="chip">${home.abbr} ${home.shots} SOG</span>`);
+  if (away.shots && !off) chips.push(`<span class="chip">${away.abbr} ${away.shots} SOG</span>`);
+  if (home.shots && !off) chips.push(`<span class="chip">${home.abbr} ${home.shots} SOG</span>`);
   if (isPre) {
     if (away.goalie) chips.push(`<span class="chip blue">🥅 ${away.goalie.athlete?.shortName||''}</span>`);
     if (home.goalie) chips.push(`<span class="chip blue">🥅 ${home.goalie.athlete?.shortName||''}</span>`);
@@ -1394,7 +1404,8 @@ function schedGame(ev, teamId) {
   const score = c => c.score?.displayValue ?? c.score ?? null;
   return {
     date: ev.date,
-    state: comp.status?.type?.state || 'pre',
+    // 'off' keeps games that were never played out of the record, streak, averages and last 5
+    state: calledOff(comp.status?.type?.name) ? 'off' : comp.status?.type?.state || 'pre',
     home: us.homeAway === 'home',
     oppAbbr: opp.team?.abbreviation || '',
     oppName: opp.team?.shortDisplayName || opp.team?.displayName || '',
@@ -1437,7 +1448,7 @@ function buildTeamSheet(sport, { team, events }) {
   ];
 
   const recent = done.slice(-5).reverse();
-  const next   = games.find(g => g.state !== 'post');
+  const next   = games.find(g => g.state !== 'post' && g.state !== 'off');
   const oppLine = g => `<img src="${safeUrl(g.oppLogo)}" alt="" onerror="this.style.visibility='hidden'"/>
     <span class="opp">${g.home ? 'vs' : '@'} ${g.oppName || g.oppAbbr}</span>`;
 
